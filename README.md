@@ -53,7 +53,7 @@ msvcp_win.dll                          85       85
 **One class with slot offsets** (`--class` with `=` for an exact match, plus `--offsets`):
 
 ```text
-PS> .\vmt-dumper.exe explorer.exe --module msvcp_win.dll --class "=?$ctype@_W@std" --offsets
+PS> .\vmt-dumper.exe explorer.exe --module msvcp_win.dll --class '=?$ctype@_W@std' --offsets
 msvcp_win.dll  vtable 0x7ffe14fd5a28  rva 0x55a28  class=?$ctype@_W@std  entries=15
   +0x000  #0  0x7ffe14f89480  msvcp_win.dll!?_Locimp_ctor@_Locimp@locale@std@@CAXPEAV123@AEBV123@@Z+0xa40
   +0x008  #1  0x7ffe14f8faf0  msvcp_win.dll!?_Incref@facet@locale@std@@UEAAXXZ+0x0
@@ -79,7 +79,7 @@ Slots `#1`–`#4` resolve exactly to their exported methods (`+0x0`). Slot `#0` 
 
 The tool must be built as **x64** (enforced at compile time), and the target must also be x64.
 
-**Visual Studio:** open `vmt-dumper.sln` and build `Release | x64`.
+**Visual Studio (2022 or newer):** open `vmt-dumper.sln` and build `Release | x64`. The project uses the IDE's default platform toolset, so it builds without retargeting.
 
 **Command line** (x64 Native Tools prompt):
 
@@ -114,7 +114,7 @@ vmt-dumper <pid|name> [--class S] [--module S] [--offsets] [--rva] [--json]
 | `--loose` | Also accept tables without verified RTTI |
 | `--min N` / `--max N` | Slot-count bounds (defaults 4 / 4096) |
 
-Exit codes: `0` success, `1` bad arguments or the process can't be opened, `2` no class matched / `--pick` out of range. Targets running at a higher integrity level need an elevated prompt.
+Exit codes: `0` success; `1` bad arguments, process not found or not openable, or a 32-bit target; `2` no class matched or `--pick` out of range. Targets running at a higher integrity level need an elevated prompt.
 
 ## Use cases
 

@@ -18,10 +18,10 @@ Defaults: --min 4 --max 4096. Numeric arguments are unsigned decimal.
 Names have only the RTTI wrapper stripped; templates/namespaces remain mangled.
 
 Text headers and JSON always include the vtable VA and module-relative RVA.
-The dumper emits vtable RVAs + slot offsets; a companion xref tool consumes the
-RVA to relocate the reference next patch. The resulting config is
-{sig -> vtable_rva -> slot_offsets}, fully base-address-independent. RVAs survive
-ASLR/reloads of the same image; patches may require relocation.
+The dumper emits vtable RVAs + slot offsets, i.e. a base-address-independent
+reference {module, vtable_rva, slot_offset}. RVAs survive ASLR/reloads of the
+same image; after the binary is rebuilt or patched, the vtable must be located
+again (for example by its RTTI class name).
 */
 
 #define WIN32_LEAN_AND_MEAN
