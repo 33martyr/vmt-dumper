@@ -1,0 +1,9 @@
+# Visual Studio / MSBuild output
+.vs/
+bin/
+obj/
+*.obj
+*.exe
+*.pdb
+*.ilk
+*.user
