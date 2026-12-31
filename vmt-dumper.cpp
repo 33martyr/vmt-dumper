@@ -408,11 +408,21 @@ static std::vector<Address> walk_entries(const Proc& proc, const Module& owner, 
                                          size_t maximum, const std::vector<Range>& code) {
     std::vector<Address> entries;
     Address cursor = start;
+    // Read whole vtables in page-bounded batches rather than one 8-byte slot per
+    // ReadProcessMemory. A page is all-or-nothing readable, so staying inside one
+    // page keeps the stop-at-first-non-code semantics identical to a per-slot walk.
+    Address buffer[64];
     while (entries.size() < maximum && owner.contains(cursor, SLOT_SIZE)) {
-        Address entry = 0;
-        if (!proc.read(cursor, &entry, sizeof(entry)) || !in_ranges(code, entry)) break;
-        entries.push_back(entry);
-        cursor += SLOT_SIZE;
+        const Address left = std::min<Address>(owner.base + owner.size - cursor,
+                                               proc.page_size - cursor % proc.page_size);
+        const size_t count = std::min({static_cast<size_t>(left / SLOT_SIZE), std::size(buffer),
+                                       maximum - entries.size()});
+        if (!count || !proc.read(cursor, buffer, count * SLOT_SIZE)) break;
+        for (size_t i = 0; i < count; ++i) {
+            if (!in_ranges(code, buffer[i])) return entries;
+            entries.push_back(buffer[i]);
+        }
+        cursor += count * SLOT_SIZE;
     }
     return entries;
 }
